@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>COD Pro System</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI;
+    color:white;
+    display:flex;
+    justify-content:center;
+
+    /* 🔫 Background guns */
+    background:
+    linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)),
+    url("https://images.unsplash.com/photo-1605196560547-b2c75f1a3c0d?auto=format&fit=crop&w=1200&q=80");
+    background-size:cover;
+    background-position:center;
+}
+
+/* App container */
+.app{
+    width:380px;
+}
+
+/* Top bar */
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    padding:15px;
+    background:rgba(0,0,0,0.5);
+    font-weight:bold;
+}
+
+/* Cards */
+.card{
+    background:rgba(0,0,0,0.55);
+    backdrop-filter:blur(8px);
+    margin:10px;
+    padding:15px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.1);
+}
+
+/* Inputs */
+input,select{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:10px;
+    border:none;
+    font-size:15px;
+}
+
+/* Buttons */
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    background:#22c55e;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* Pages */
+.page{display:none}
+.active{display:block}
+
+.adminBox{
+    background:#111827;
+    padding:10px;
+    margin-top:10px;
+    border-radius:10px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="topbar">
+<div>🎮 COD SYSTEM</div>
+<div id="info"></div>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="page active">
+<div class="card">
+<h2>Login</h2>
+
+<select id="user">
+<option value="marwan">مروان</option>
+<option value="aya">آية</option>
+<option value="habiba">حبيبة</option>
+<option value="admin">Admin</option>
+</select>
+
+<input id="pass" type="password" placeholder="Password">
+
+<button onclick="login()">Enter</button>
+</div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="page">
+<div class="card">
+<h2 id="welcome"></h2>
+<p id="data"></p>
+</div>
+
+<div class="card">
+<h3>طلب تطوير نقاط</h3>
+<input id="req" placeholder="عدد النقاط">
+<button onclick="sendReq()">Send Request</button>
+</div>
+
+<button onclick="go('login')">Logout</button>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="page">
+<div class="card">
+<h2>🧑‍💼 Admin Panel</h2>
+<div id="requests"></div>
+</div>
+
+<button onclick="go('login')">Logout</button>
+</div>
+
+</div>
+
+<script>
+
+// USERS (Saved)
+let users = JSON.parse(localStorage.getItem("users")) || {
+marwan:{pass:"2410",level:79,rank:"Master",points:2000},
+aya:{pass:"4558",level:89,rank:"Master",points:3500},
+habiba:{pass:"5058",level:90,rank:"Grand Master",points:5000}
+};
+
+let requests = JSON.parse(localStorage.getItem("req")) || [];
+
+let current=null;
+
+// SAVE
+function save(){
+localStorage.setItem("users",JSON.stringify(users));
+localStorage.setItem("req",JSON.stringify(requests));
+}
+
+// LOGIN
+function login(){
+let u=user.value;
+let p=pass.value;
+
+// ADMIN
+if(u==="admin" && p==="1234"){
+go("admin");
+showReq();
+return;
+}
+
+// USER
+if(users[u] && users[u].pass===p){
+current=u;
+go("home");
+update();
+} else {
+alert("Wrong login");
+}
+}
+
+// NAV
+function go(p){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.getElementById(p).classList.add("active");
+}
+
+// UPDATE USER UI
+function update(){
+let d=users[current];
+
+info.innerText=current;
+
+welcome.innerText="Welcome "+current;
+
+data.innerText=
+"Level: "+d.level+
+"\nRank: "+d.rank+
+"\nPoints: "+d.points;
+}
+
+// SEND REQUEST
+function sendReq(){
+let v=parseInt(req.value);
+if(!v)return;
+
+requests.push({
+user:current,
+value:v
+});
+
+save();
+alert("Sent to admin ✅");
+}
+
+// SHOW ADMIN REQUESTS
+function showReq(){
+
+let html="";
+
+requests.forEach((r,i)=>{
+html+=`
+<div class="adminBox">
+👤 ${r.user} طلب +${r.value}
+<button onclick="approve(${i})">Approve</button>
+</div>`;
+});
+
+requestsDiv.innerHTML=html;
+}
+
+// APPROVE
+function approve(i){
+
+let r=requests[i];
+
+users[r.user].points += r.value;
+users[r.user].level += Math.floor(r.value/1000);
+
+requests.splice(i,1);
+
+save();
+showReq();
+}
+
+</script>
+
+</body>
+</html>
